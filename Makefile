@@ -44,7 +44,7 @@ watch:
 	yarn nodemon -V -e ts,graphql -w ./src -x make start
 
 clean-deps:
-	docker compose down
+	docker compose down -t 2
 
 reset-deps: clean-deps start-deps
 reset-deps-integration: clean-deps start-deps-integration
@@ -52,7 +52,7 @@ reset-deps-integration: clean-deps start-deps-integration
 test: unit integration
 
 test-migrate:
-	docker compose down -v
+	docker compose down -v -t 2
 	docker compose build
 	docker compose -f docker-compose.yml up mongodb-migrate --exit-code-from mongodb-migrate
 
