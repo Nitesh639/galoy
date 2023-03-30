@@ -1,6 +1,7 @@
 import { btcFromUsdMidPriceFn, usdFromBtcMidPriceFn } from "@app/prices"
 import {
   getAccountLimits,
+  getPubkeysToSkipProbe,
   getValuesToSkipProbe,
   MIN_SATS_FOR_PRICE_RATIO_PRECISION,
   ONE_DAY,
@@ -44,9 +45,14 @@ export const constructPaymentFlowBuilder = async <
 }): Promise<LPFBWithConversion<S, R> | ApplicationError> => {
   const lndService = LndService()
   if (lndService instanceof Error) return lndService
+  const skipProbePubkeysLegacy = getPubkeysToSkipProbe()
+  const skipProbeValues = getValuesToSkipProbe()
   const paymentBuilder = LightningPaymentFlowBuilder({
     localNodeIds: lndService.listAllPubkeys(),
-    flagged: getValuesToSkipProbe(),
+    flagged: {
+      pubkey: Array.from(new Set([...skipProbeValues.pubkey, ...skipProbePubkeysLegacy])),
+      chanId: skipProbeValues.chanId,
+    },
   })
   const builderWithInvoice = uncheckedAmount
     ? (paymentBuilder.withNoAmountInvoice({
