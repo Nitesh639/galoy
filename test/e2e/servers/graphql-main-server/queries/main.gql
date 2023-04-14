@@ -39,6 +39,7 @@ query mainQuery($hasToken: Boolean!) {
         }
       }
       id
+      level
       defaultWalletId
       wallets {
         id

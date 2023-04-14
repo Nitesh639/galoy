@@ -32,9 +32,9 @@ interface Account {
 }
 
 enum AccountLevel {
-  ZERO
   ONE
   TWO
+  ZERO
 }
 
 interface AccountLimit {

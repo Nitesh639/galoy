@@ -131,8 +131,15 @@ describe("DeviceAccountGraphQL", () => {
       query: MAIN,
       variables: { hasToken: true },
     })
+
     const walletId = meResult1.data.me.defaultAccount.defaultWalletId
     expect(walletId).toBeDefined()
+
+    const wallets = meResult1.data.me.defaultAccount.wallets
+    expect(wallets.length).toBe(2)
+
+    const level = meResult1.data.me.defaultAccount.level
+    expect(level).toBe("ZERO")
 
     const result2 = await apolloClient.mutate({
       mutation: USER_LOGIN_UPGRADE,
@@ -141,6 +148,8 @@ describe("DeviceAccountGraphQL", () => {
 
     // Create a new upgraded authenticated graphql client
     const newAuthToken = result2.data.userLoginUpgrade.authToken
+    expect(newAuthToken).not.toBeNull()
+
     const { apolloClient: apolloNewClient, disposeClient: disposeNewClient } =
       createApolloClient(defaultTestClientConfig(newAuthToken))
 
@@ -149,6 +158,9 @@ describe("DeviceAccountGraphQL", () => {
       variables: { hasToken: true },
     })
     expect(walletId).toBe(meResult2.data.me.defaultAccount.defaultWalletId)
+
+    const level2 = meResult2.data.me.defaultAccount.level
+    expect(level2).toBe("ONE")
 
     // FIXME:
     // kratos token not revoked
